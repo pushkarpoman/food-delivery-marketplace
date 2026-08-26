@@ -1,11 +1,21 @@
 import { Analytics } from '@vercel/analytics/next'
+import { DM_Sans, Playfair_Display } from 'next/font/google'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
+const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-dm-sans' })
+const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair' })
+
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
+  title: 'CRAVE — Food, reimagined.',
+  description: 'Discover the places that make your city delicious. Order, earn, and find your next favorite table with CRAVE.',
   generator: 'v0.app',
+  keywords: ['restaurant discovery', 'food delivery', 'dining rewards', 'CRAVE'],
+  openGraph: {
+    title: 'CRAVE — Food, reimagined.',
+    description: 'Your next favorite place is closer than you think.',
+    type: 'website',
+  },
   icons: {
     icon: [
       {
@@ -39,8 +49,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
-      <body className="antialiased">
+    <html lang="en" className={`${dmSans.variable} ${playfair.variable} bg-background`}>
+      <body className="font-sans antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
