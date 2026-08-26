@@ -1,0 +1,12 @@
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { createClient } from '@/lib/supabase/server'
+
+export default async function RestaurantOrdersPage() {
+  const supabase = await createClient(); const { data: { user } } = await supabase.auth.getUser(); if (!user) redirect('/auth/login?next=/restaurant/orders')
+  const { data: owned } = await supabase.from('restaurants').select('id,name').eq('owner_id', user.id).limit(1)
+  const { data: staff } = owned?.length ? { data: [] } : await supabase.from('restaurant_staff').select('restaurants(id,name)').eq('user_id', user.id).limit(1)
+  const restaurant = owned?.[0] ?? (Array.isArray(staff?.[0]?.restaurants) ? staff[0].restaurants[0] : staff?.[0]?.restaurants)
+  const { data: orders } = restaurant ? await supabase.from('orders').select('id,order_number,status,total,created_at,order_items(item_name,quantity)').eq('restaurant_id', restaurant.id).order('created_at',{ascending:false}).limit(40) : { data: [] }
+  return <main className="min-h-screen bg-background px-5 py-10 text-foreground lg:px-8"><div className="mx-auto max-w-6xl"><Link href="/" className="font-serif text-4xl font-bold tracking-[-0.08em] text-primary">CRAVE<span className="text-foreground">.</span></Link><div className="mt-16 flex items-end justify-between"><div><p className="text-sm font-bold uppercase tracking-[0.2em] text-primary">Operations</p><h1 className="mt-3 font-serif text-6xl font-bold tracking-[-0.07em]">Restaurant orders.</h1></div><Link href="/restaurant" className="font-bold text-primary">Dashboard</Link></div>{!restaurant ? <div className="mt-10 rounded-[2rem] border border-dashed border-border p-10 text-muted-foreground">No restaurant workspace is connected to this account.</div> : <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">{(orders ?? []).map((order) => <Link key={order.id} href={`/restaurant/orders/${order.id}`} className="rounded-3xl border border-border bg-card p-5 transition-colors hover:border-primary"><p className="font-mono text-sm text-primary">{order.order_number}</p><p className="mt-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">{order.status.replaceAll('_',' ')}</p><p className="mt-4 font-bold">{order.order_items?.reduce((sum,item)=>sum+item.quantity,0)} items</p><p className="mt-1 text-sm text-muted-foreground">₹{Number(order.total).toFixed(0)}</p></Link>)}</div>}</div></main>
+}
