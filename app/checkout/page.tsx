@@ -1,0 +1,19 @@
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { LockKeyhole } from 'lucide-react'
+import { createClient } from '@/lib/supabase/server'
+import { money } from '@/lib/marketplace'
+
+export default async function CheckoutPage() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/auth/login?next=/checkout')
+  const { data: addresses } = await supabase.from('addresses').select('id,label,address_line_1,city,state,postal_code,is_default').eq('user_id', user.id).order('is_default', { ascending: false })
+  const { data: cart } = await supabase.from('carts').select('id,restaurant_id,restaurants(name,delivery_fee)').eq('user_id', user.id).maybeSingle()
+  const { data: items } = cart ? await supabase.from('cart_items').select('quantity,unit_price,menu_items(name)').eq('cart_id', cart.id) : { data: [] }
+  if (!items?.length) redirect('/cart')
+  const subtotal = items.reduce((sum, item) => sum + Number(item.unit_price) * item.quantity, 0)
+  const restaurant = cart?.restaurants && (Array.isArray(cart.restaurants) ? cart.restaurants[0] : cart.restaurants)
+  const total = subtotal + Number(restaurant?.delivery_fee ?? 0)
+  return <main className="min-h-screen bg-background text-foreground"><div className="mx-auto max-w-5xl px-5 py-10 lg:px-8"><Link href="/cart" className="font-serif text-4xl font-bold tracking-[-0.08em] text-primary">CRAVE<span className="text-foreground">.</span></Link><div className="mt-16"><p className="text-sm font-bold uppercase tracking-[0.2em] text-primary">Almost there</p><h1 className="mt-3 font-serif text-6xl font-bold tracking-[-0.07em]">Checkout.</h1></div><div className="mt-10 grid gap-6 lg:grid-cols-[1fr_320px]"><section className="rounded-[2rem] border border-border bg-card p-7"><h2 className="font-serif text-3xl font-bold">Delivery address</h2>{addresses?.length ? <div className="mt-6 grid gap-3">{addresses.map((address) => <div key={address.id} className="rounded-2xl border border-border p-4"><p className="font-bold">{address.label}{address.is_default && <span className="ml-2 text-xs text-primary">Default</span>}</p><p className="mt-2 text-sm text-muted-foreground">{address.address_line_1}, {address.city}{address.state ? `, ${address.state}` : ''} {address.postal_code ?? ''}</p></div>)}</div> : <div className="mt-6 rounded-2xl border border-dashed border-border p-5"><p className="text-muted-foreground">Add an address before placing an order.</p><Link href="/account/addresses" className="mt-4 inline-block font-bold text-primary">Manage addresses</Link></div>}<div className="mt-10 rounded-2xl bg-primary/10 p-5"><div className="flex gap-3"><LockKeyhole className="size-5 text-primary" /><div><p className="font-bold">Payments are coming soon</p><p className="mt-1 text-sm leading-relaxed text-muted-foreground">Your cart and address are ready, but CRAVE does not process payments yet. No order will be created.</p></div></div></div></section><aside className="h-fit rounded-[2rem] bg-foreground p-6 text-background"><h2 className="font-serif text-3xl font-bold">Order summary</h2><div className="mt-7 space-y-3 text-sm text-background/70">{items.map((item, index) => { const menuItem = Array.isArray(item.menu_items) ? item.menu_items[0] : item.menu_items; return <div key={index} className="flex justify-between"><span>{item.quantity} × {menuItem?.name}</span><span>{money(Number(item.unit_price) * item.quantity)}</span></div> })}</div><div className="mt-6 flex justify-between border-t border-background/20 pt-5 text-lg font-bold"><span>Total</span><span>{money(total)}</span></div><button disabled className="mt-7 w-full rounded-full bg-background/15 px-5 py-4 font-bold text-background/50">Payment not available yet</button></aside></div></div></main>
+}
