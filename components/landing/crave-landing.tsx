@@ -2,18 +2,8 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import {
-  ArrowRight,
-  ChevronDown,
-  Clock3,
-  Heart,
-  MapPin,
-  Menu,
-  Search,
-  Sparkles,
-  Star,
-  X,
-} from 'lucide-react'
+import { ArrowRight, Clock3, Heart, MapPin, Search, Sparkles, Star } from 'lucide-react'
+import { CraveNav } from './crave-nav'
 
 const images = {
   hero: 'https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1800&q=85',
@@ -28,28 +18,12 @@ function ImageCard({ src, alt, className = '' }: { src: string; alt: string; cla
 }
 
 export function CraveLanding() {
-  const [menuOpen, setMenuOpen] = useState(false)
   const [saved, setSaved] = useState(false)
   const [search, setSearch] = useState('')
 
   return (
     <main className="min-h-screen overflow-hidden bg-background text-foreground">
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-border/30 bg-background/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 lg:px-8">
-          <a href="#top" className="font-serif text-3xl font-bold tracking-[-0.08em] text-primary" aria-label="CRAVE home">CRAVE<span className="text-foreground">.</span></a>
-          <nav className="hidden items-center gap-8 text-sm font-medium md:flex" aria-label="Main navigation">
-            <a href="#discover" className="transition-colors hover:text-primary">Discover</a>
-            <a href="#how-it-works" className="transition-colors hover:text-primary">How it works</a>
-            <a href="#offers" className="transition-colors hover:text-primary">Offers</a>
-          </nav>
-          <div className="flex items-center gap-3">
-            <a href="/auth/login" className="hidden text-sm font-semibold md:block">Log in</a>
-            <a href="/auth/sign-up" className="rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition-transform hover:-translate-y-0.5">Get the app</a>
-            <button className="rounded-full p-2 md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>{menuOpen ? <X /> : <Menu />}</button>
-          </div>
-        </div>
-        {menuOpen && <nav className="flex flex-col gap-5 border-t border-border/50 bg-background px-5 py-6 md:hidden" aria-label="Mobile navigation"><a href="#discover" onClick={() => setMenuOpen(false)}>Discover</a><a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a><a href="#offers" onClick={() => setMenuOpen(false)}>Offers</a></nav>}
-      </header>
+      <CraveNav />
 
       <section id="top" className="relative flex min-h-[760px] items-end bg-foreground pt-20 text-background lg:min-h-[860px]">
         <div className="absolute inset-0"><Image src={images.hero} alt="A lively restaurant interior with warm lighting" fill priority className="object-cover opacity-65" sizes="100vw" /><div className="absolute inset-0 bg-foreground/45" /></div>
