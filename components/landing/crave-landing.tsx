@@ -43,8 +43,8 @@ export function CraveLanding() {
             <a href="#offers" className="transition-colors hover:text-primary">Offers</a>
           </nav>
           <div className="flex items-center gap-3">
-            <a href="#discover" className="hidden text-sm font-semibold md:block">Log in</a>
-            <a href="#download" className="rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition-transform hover:-translate-y-0.5">Get the app</a>
+            <a href="/auth/login" className="hidden text-sm font-semibold md:block">Log in</a>
+            <a href="/auth/sign-up" className="rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition-transform hover:-translate-y-0.5">Get the app</a>
             <button className="rounded-full p-2 md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>{menuOpen ? <X /> : <Menu />}</button>
           </div>
         </div>
